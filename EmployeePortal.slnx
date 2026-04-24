@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="EmployeePortal/EmployeePortal.csproj" />
+  <Project Path="ReactApp2/reactapp2.client/reactapp2.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="ReactApp2/ReactApp2.Server/ReactApp2.Server.csproj" Id="ea701186-836b-4646-bda1-74b6571dd006" />
+</Solution>

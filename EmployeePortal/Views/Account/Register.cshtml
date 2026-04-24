@@ -1,0 +1,86 @@
+﻿@model EmployeePortal.Models.Employee
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5 card p-4">
+        <h2 class="text-center mb-4">Employee Registration</h2>
+        
+        <!-- Add a div to show success/error messages -->
+        <div id="message-box" class="alert d-none"></div>
+
+        <!-- 1. Remove asp-action and method="post", add an ID -->
+        <form id="registerForm">
+            <div class="mb-3">
+                <label asp-for="Name">Full Name</label>
+                <!-- 2. Add an ID to target in JS -->
+                <input asp-for="Name" id="name" class="form-control" placeholder="Enter full name" required />
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Email">Email Address</label>
+                <input asp-for="Email" id="email" type="email" class="form-control" placeholder="name@company.com" required />
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password" id="password" type="password" class="form-control" placeholder="Create a password" required />
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 mt-2">Register</button>
+        </form>
+        
+        <div class="mt-3 text-center">
+            <a asp-controller="Account" asp-action="Login">Already have an account? Login here.</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Stop the standard form from reloading the page
+            
+            // Get values from the inputs
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const messageBox = document.getElementById('message-box');
+
+            try {
+                // Call your API Controller
+                const response = await fetch('/api/account/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json' // Tell API we are sending JSON
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        password: password
+                    })
+                });
+
+                if (response.ok) {
+                    // Registration successful
+                    messageBox.className = "alert alert-success";
+                    messageBox.textContent = "Registration successful! Redirecting to login...";
+                    
+                    // Wait 1.5 seconds then redirect to Login page
+                    setTimeout(() => {
+                        window.location.href = '/Account/Login';
+                    }, 1500);
+                } else {
+                    // Registration failed (e.g., bad request)
+                    messageBox.className = "alert alert-danger";
+                    messageBox.textContent = "Registration failed. Please check your details.";
+                }
+            } catch (err) {
+                // Server error
+                messageBox.className = "alert alert-danger";
+                messageBox.textContent = "A server error occurred.";
+            }
+        });
+    </script>
+}

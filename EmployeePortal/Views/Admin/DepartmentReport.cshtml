@@ -1,0 +1,114 @@
+﻿@model IEnumerable<EmployeePortal.Models.Department>
+
+<div class="container card">
+    <h2>Department Report</h2>
+
+    <!-- Antiforgery Token for Security -->
+    @Html.AntiForgeryToken()
+
+    <div class="table-scroll">
+        <table class="table table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Employees</th>
+                    <th>Upcoming Meetings</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var dept in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@dept.Name</strong><br />
+                            <small>@dept.Description</small>
+                        </td>
+                        <td>
+                            <ul>
+                                @foreach (var emp in dept.Employees)
+                                {
+                                    <li>@emp.Name</li>
+                                }
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                @foreach (var meet in dept.Meetings)
+                                {
+                                    <li>@meet.Title (@meet.ScheduledTime.ToString("g"))</li>
+                                }
+                            </ul>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<button type="button" class="btn btn-success mt-3" data-bs-toggle="modal" data-bs-target="#deptModal">
+    + Quick Add Department
+</button>
+
+<!-- Modal -->
+<div class="modal fade" id="deptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content p-4">
+            <h4>New Department</h4>
+            <div class="mb-2">
+                <label>Department Name</label>
+                <input type="text" id="newDeptName" class="form-control" placeholder="e.g. IT">
+            </div>
+            <div class="mb-3">
+                <label>Description</label>
+                <input type="text" id="newDeptDesc" class="form-control" placeholder="e.g. Technical Support">
+            </div>
+            <button id="saveDeptBtn" class="btn btn-primary">Save Department</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Ensure jQuery is loaded -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+        $('#saveDeptBtn').click(function() {
+        // Prepare the data object
+        var data = {
+        Name: $('#newDeptName').val(),
+        Description: $('#newDeptDesc').val()
+        };
+
+        // Basic validation
+        if (!data.Name) {
+        alert("Name is required");
+        return;
+        }
+
+        $.ajax({
+        url: '@Url.Action("AddDepartmentAjax", "Admin")',
+        type: 'POST',
+        data: data, // Standard form-urlencoded data
+        headers: {
+        // Include Antiforgery Token to avoid 400 errors
+        "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val()
+        },
+        success: function(res) {
+        if(res.success) {
+        location.reload();
+        } else {
+        alert(res.message);
+        }
+        },
+        error: function(xhr) {
+        // Log full error to console if status code is 415, 400, or 500
+        console.error(xhr.responseText);
+        alert("An error occurred. Check console (F12) for details.");
+        }
+        });
+        });
+        });
+    </script>
+}

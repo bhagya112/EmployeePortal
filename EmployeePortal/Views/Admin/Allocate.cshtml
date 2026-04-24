@@ -1,0 +1,55 @@
+﻿@{
+    ViewData["Title"] = "Allocate Employee";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5 card">
+        <h2 class="text-center mb-4">Allocate Employee</h2>
+        
+        @* <form asp-action="Allocate" method="post"> *@
+            <form id="allocateForm"> 
+    <div class="mb-3">
+        <label>Select Employee</label>
+        <select name="employeeId" id="employeeId" class="form-control" asp-items="ViewBag.Employees" required>
+            <option value="">-- Choose Employee --</option>
+        </select>
+    </div>
+    
+    <div class="mb-3">
+        <label>Select Department</label>
+        <select name="departmentId" id="departmentId" class="form-control" asp-items="ViewBag.Departments" required>
+            <option value="">-- Choose Department --</option>
+        </select>
+    </div>
+    
+    <button type="submit" class="btn btn-primary w-100 mt-2">Allocate to Department</button>
+</form>
+<div id="responseMessage" class="mt-2"></div> <!-- For feedback -->
+
+@section Scripts {
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $('#allocateForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        $.ajax({
+            url: '@Url.Action("AllocateAjax", "Admin")',
+            type: 'POST',
+            data: {
+                employeeId: $('#employeeId').val(),
+                departmentId: $('#departmentId').val()
+            },
+            success: function(response) {
+                if(response.success) {
+                    $('#responseMessage').html('<div class="alert alert-success">'+response.message+'</div>');
+                    setTimeout(() => { window.location.href = '@Url.Action("DepartmentReport")'; }, 1500);
+                } else {
+                    $('#responseMessage').html('<div class="alert alert-danger">'+response.message+'</div>');
+                }
+            }
+        });
+    });
+</script>
+}
+    </div>
+</div>
